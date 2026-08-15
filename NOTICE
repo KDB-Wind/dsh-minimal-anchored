@@ -1,0 +1,34 @@
+dsh-minimal-anchored is derived from:
+
+  dsh-anchored-standard
+  https://github.com/xiaobright/dsh-anchored-standard
+  commit 6472c1c9fdc2682a4f682fd7e777d4e4e7160b73
+
+The first-round budget-cap listener fix is synced from upstream PR #13
+(commit c774e604dd3a097a6edc21f097740fc0cfff6ddf).
+
+dsh-anchored-standard is distributed under the MIT License; its copyright
+notice is retained in this repository's LICENSE file.
+
+dsh-anchored-standard and this project both include an adapted copy of the
+DeepSeek Harness Standard agent preset from:
+
+  https://github.com/deepseek-ai/deepseek-harness
+  commit 47f943859bef60e4160492346772ded9b24f765a
+
+This project also includes an adapted copy of the DeepSeek Harness Minimal
+agent preset composition:
+
+  apps/cli/config/agent-presets/minimal/agent.cordis.yml
+  https://github.com/deepseek-ai/deepseek-harness
+  commit 47f943859bef60e4160492346772ded9b24f765a
+
+DeepSeek Harness is distributed under the MIT License:
+
+  Copyright (c) 2026 DeepSeek
+
+The full MIT permission notice is included in this repository's LICENSE file.
+
+DeepSeek and DeepSeek Harness are names of their respective owner. This
+community project is not affiliated with or endorsed by DeepSeek, and it is
+not affiliated with or endorsed by the dsh-anchored-standard project.

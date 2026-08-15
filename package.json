@@ -1,0 +1,15 @@
+{
+  "name": "dsh-minimal-anchored",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DeepSeek Harness preset: official Minimal tool schemas for the first request, then full Standard tools",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check preset/tool-bootstrap.mjs && node --test"
+  }
+}
