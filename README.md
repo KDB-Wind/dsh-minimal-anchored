@@ -14,6 +14,11 @@ affiliated with or endorsed by DeepSeek.
 ## Why this exists
 
 DeepSeek V4 Pro pays a lot of attention to which tools it can see in the API.
+Upstream also reported Project2 V4.1b scores on this endpoint: the official
+Minimal preset scored 99 and 96, while Standard and PTC scored 91 and 92, and
+the higher-scoring runs showed the `we`/`let's` reasoning style. This preset
+copies Minimal's first-request tool identity.
+
 The upstream experiment
 [`xiaobright/dsh-anchored-standard`](https://github.com/xiaobright/dsh-anchored-standard)
 bootstrapped the first request with `pwsh`/`bash` + `read`, a 1024-token output

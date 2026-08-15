@@ -11,7 +11,12 @@ Minimal 同款的两个工具：持久 `bash` 和 `str_replace_editor`。system 
 
 ## 为什么要做这个
 
-DeepSeek V4 Pro 很看重 API 里能看到哪些工具。上游实验
+DeepSeek V4 Pro 很看重 API 里能看到哪些工具。上游还报告过同一端点的
+Project2 V4.1b 分数：官方 Minimal 是 99 和 96，Standard 和 PTC 是 91 和 92，
+而且那些高分运行同时表现出 `we`/`let's` 风格。本预设复制的正是 Minimal 的首轮
+工具面。
+
+上游实验
 [`xiaobright/dsh-anchored-standard`](https://github.com/xiaobright/dsh-anchored-standard)
 最初的做法是：首轮给 `pwsh`/`bash` + `read`，加 1024 输出帽，再剥离自动注入的
 上下文。它的
