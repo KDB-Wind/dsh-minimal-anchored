@@ -2,62 +2,59 @@
 
 [中文说明](./README.zh-CN.md)
 
-An experimental DeepSeek Harness agent preset: bootstrap the first model request
-with the **official Minimal tool schemas** — persistent `bash` and
-`str_replace_editor` — under the Minimal complete system prompt, a capped output
-budget, and no auto-injected workspace/skill context. After the session records
-its first durable promotion signal (a `tool/call` or the first
-`assistant/message`, whichever comes first), the full Standard tool catalog is
-exposed.
+An experimental DeepSeek Harness preset. On the first request it shows the model
+the same two tools as DeepSeek's official Minimal preset, persistent `bash` and
+`str_replace_editor`, with the Minimal system prompt, a 1024-token output limit,
+and no injected workspace or skill context. Once the session makes its first
+tool call or writes its first reply, the full Standard tool catalog opens up.
 
 This is a community project. It is not an official DeepSeek preset and is not
 affiliated with or endorsed by DeepSeek.
 
-## Why
+## Why this exists
 
-DeepSeek V4 Pro conditions strongly on the API-visible tool catalog. The
-upstream experiment
+DeepSeek V4 Pro pays a lot of attention to which tools it can see in the API.
+The upstream experiment
 [`xiaobright/dsh-anchored-standard`](https://github.com/xiaobright/dsh-anchored-standard)
 bootstrapped the first request with `pwsh`/`bash` + `read`, a 1024-token output
-cap, and stripped injected context. Its open
+cap, and stripped injected context. Its
 [issue #11](https://github.com/xiaobright/dsh-anchored-standard/issues/11)
-later showed, in controlled Windows experiments, that the **first-request tool
-schema itself is the decisive variable**:
+then ran controlled Windows tests and found that the tools shown on the first
+request matter most:
 
 | First-request tools | Source | n | First line | `let me` |
 |---|---|---|---|---|
 | persistent `bash` + `str_replace_editor` | official Minimal preset | 5 | 5/5 `We need...` | 0.0 |
-| `pwsh` + `read` | anchored-standard | 8 | 8/8 `The user wants / Let me...` | 2.0–2.6 |
+| `pwsh` + `read` | anchored-standard | 8 | 8/8 `The user wants / Let me...` | 2.0 to 2.6 |
 
-This preset changes only the bootstrap surface: it mounts the official Minimal
-persistent-shell and editor groups and exposes **`bash` + `str_replace_editor`**
-on request #1, while keeping the 1024-token cap and the first-request context
-suppression. After promotion the session gets the full Standard catalog (plus
-those two tools).
+This preset keeps that approach and changes only the first-request tool surface.
+It mounts the official Minimal persistent-shell and editor groups, so request #1
+sees `bash` + `str_replace_editor`. The 1024-token cap and the first-request
+context filter stay. After promotion the session gets the full Standard catalog
+plus those two tools.
 
 ## How it works
 
-1. Keep the Minimal complete system prompt:
+1. Keep the Minimal system prompt:
    `You are a helpful software engineer assistant.`
 2. On the first model request, expose only the official Minimal tool schemas:
    persistent `bash` and `str_replace_editor`.
-3. Strip auto-injected context on request #1 — the AGENTS.md/CLAUDE.md workspace
+3. Strip auto-injected context on request #1: the AGENTS.md/CLAUDE.md workspace
    digest and the available-skills reminder that true Minimal never mounts
-   (`suppressedContextSources`). User-initiated skill gestures are not
-   filtered, and both injections return unchanged from request #2 on.
-4. Cap request #1 at `bootstrapMaxTokens` (default 1024); release the cap after
-   promotion.
-5. After the first durable `tool/call` OR the first `assistant/message`, expose
-   the full Standard catalog. Request #1 always sees the bootstrap catalog;
-   request #2 always sees the full catalog.
-6. Derive the phase from durable session events, so resume and reload preserve
-   it.
+   (`suppressedContextSources`). Skill gestures the user sends themselves are
+   not filtered, and both injections come back from request #2 on.
+4. Cap request #1 at `bootstrapMaxTokens` (default 1024), then release the cap
+   after promotion.
+5. After the first durable `tool/call` or the first `assistant/message`, expose
+   the full Standard catalog. Request #1 always sees the bootstrap catalog and
+   request #2 always sees the full one.
+6. Derive the phase from durable session events, so resume and reload keep it.
 
 ## Results
 
-Local evidence, Windows 11 + opencode-go + `deepseek-v4-pro` +
-`reasoningEffort=max`, 2026-08-15. Counts use the same fingerprint as upstream
-(completed reasoning text, case-insensitive, word-boundary matches):
+Local tests on Windows 11 with opencode-go, `deepseek-v4-pro`, and
+`reasoningEffort=max`, 2026-08-15. Counts match upstream: completed reasoning
+text, case-insensitive, whole words.
 
 | Preset | Prompt language | First-request tools | `maxTokens` | `we` | `let's` | `let me` |
 |---|---|---|---:|---:|---:|---:|
@@ -67,19 +64,18 @@ Local evidence, Windows 11 + opencode-go + `deepseek-v4-pro` +
 | dsh-minimal-anchored #2 | English | `bash`, `str_replace_editor` | 1024 | 3 | 1 | 0 |
 | dsh-minimal-anchored | Chinese | `bash`, `str_replace_editor` | 1024 | 0 | 0 | 1 |
 
-One additional uncounted Windows session reported by the user showed
-`we`/`let's`-style reasoning with no `let me`.
+One more Windows session, reported by a user but not counted line by line, used
+only `we`/`let's` reasoning and no `let me`.
 
-Limitations, stated plainly:
+A few limits worth knowing:
 
-- `we` / `let's` / `let me` are trajectory fingerprints, not performance
-  claims. Reproducing the wording does not guarantee any score or capability
-  change.
-- English prompts reproduce reliably in the tests above. **Chinese prompts do
-  not produce a stable English `we` fingerprint**; see upstream issue
+- `we`, `let's`, and `let me` are trajectory fingerprints, not performance
+  claims. Matching the wording does not promise a score or capability change.
+- English prompts reproduced reliably in the tests above. Chinese prompts do
+  not produce a stable English `we` fingerprint; see upstream issues
   [#6](https://github.com/xiaobright/dsh-anchored-standard/issues/6) and
   [#11](https://github.com/xiaobright/dsh-anchored-standard/issues/11).
-- The model endpoint may drift over time. Treat these numbers as a snapshot,
+- The model endpoint can drift over time. Treat these numbers as a snapshot,
   not a contract.
 
 ## Compatibility
@@ -90,16 +86,16 @@ Developed and tested against:
 - repository commit [`47f9438`](https://github.com/deepseek-ai/deepseek-harness/tree/47f943859bef60e4160492346772ded9b24f765a)
 - Node.js 24 on Windows
 
-DeepSeek Harness is currently a developer preview and explicitly permits
-breaking changes. Review upstream composition changes before using this preset
-with a newer release.
+DeepSeek Harness is a developer preview and explicitly permits breaking
+changes. Check the upstream composition before using this preset with a newer
+release.
 
-On Windows the bootstrap shell is persistent `bash`; make sure a `bash` is
-available (for example Git for Windows or WSL) before starting a session.
+On Windows the bootstrap shell is persistent `bash`. Make sure a `bash` is
+available (Git for Windows or WSL, for example) before starting a session.
 
 ## Install
 
-Clone this repository, then copy the entire `preset` directory into the user
+Clone this repository and copy the whole `preset` directory into the user
 preset root under the id `minimal-anchored`.
 
 PowerShell:
@@ -121,9 +117,9 @@ test ! -e "$dsh_home/.agent-presets/minimal-anchored"
 cp -R preset "$dsh_home/.agent-presets/minimal-anchored"
 ```
 
-Fully restart DeepSeek Harness, create a blank session, and select
-**Minimal Anchored Standard (experimental)**. Do not switch an active session
-from a different preset.
+Restart DeepSeek Harness completely, start a blank session, and select
+**Minimal Anchored Standard (experimental)**. Do not switch presets in a
+session that already has content.
 
 ## Verify
 
@@ -136,44 +132,44 @@ Export the session JSONL and inspect `request/header` events:
 - after the first tool call or first assistant reply, the next changed header
   should contain the full Standard catalog (plus `bash` and
   `str_replace_editor`);
-- subsequent requests keep that full catalog and restore the standard context
+- later requests keep that full catalog and restore the standard context
   injections.
 
-Run the local zero-dependency tests with:
+Run the local zero-dependency tests:
 
 ```sh
 npm test
 ```
 
-## Important behavior
+## Behavior worth knowing
 
 - With the default `promoteOn: either`, the session promotes after its first
-  durable `tool/call` OR its first `assistant/message`, whichever comes first.
+  durable `tool/call` or its first `assistant/message`, whichever comes first.
   Set `promoteOn: tool-call` to require a tool call.
 - A failed tool execution still promotes the session because the durable
   `tool/call` already exists.
-- A missing bootstrap tool degrades to the full catalog with a one-time warning
-  instead of failing requests; invalid `promoteOn` values fail at preset mount.
+- If a bootstrap tool is missing, the preset degrades to the full catalog with
+  a one-time warning instead of failing requests. Invalid `promoteOn` values
+  fail when the preset mounts.
 - While a session is unpromoted, the pre-step filter strips messages whose
   `source.kind` is listed in `suppressedContextSources` (default:
-  `agent-instructions` and `skill-catalog`). Set the list to `[]` to disable the
-  context filter. A filter failure degrades to keeping every message.
-- The tool catalog changes once, so request-prefix cache continuity also
-  changes once between the first and second model requests.
-- The preset has the same trust level as shell access. Review its files before
-  installation.
-- The plugin performs no network requests and adds no telemetry.
+  `agent-instructions` and `skill-catalog`). Set the list to `[]` to turn the
+  context filter off. If the filter itself fails, it keeps every message.
+- The tool catalog changes once, so request-prefix cache continuity changes
+  once too, between the first and second model requests.
+- The preset has the same trust level as shell access. Read its files before
+  installing it.
+- The plugin makes no network requests and adds no telemetry.
 
 ## Attribution
 
 This project is derived from
 [`xiaobright/dsh-anchored-standard`](https://github.com/xiaobright/dsh-anchored-standard)
 at commit `6472c1c`, with the first-round budget-cap listener fix synced from
-upstream PR #13 (commit `c774e60`); the upstream project is itself based on the
-DeepSeek Harness Standard preset. The Minimal persistent-shell and editor
-groups are copied from the official DeepSeek Harness Minimal preset. Copyright
-and license details are kept in [`LICENSE`](./LICENSE) and
-[`NOTICE`](./NOTICE).
+upstream PR #13 (commit `c774e60`). That project is based on the DeepSeek
+Harness Standard preset. The Minimal persistent-shell and editor groups are
+copied from the official DeepSeek Harness Minimal preset. Copyright and license
+details are in [`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE).
 
 ## License
 
