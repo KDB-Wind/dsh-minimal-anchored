@@ -144,7 +144,14 @@
 # host-plane too.
 - id: tool-bash
   name: '@deepseek-ai/dsh-tool-bash'
-  disabled: !!js process.platform === 'win32'
+  # rc.7 compatibility: the persistent-shell group above already registers a
+  # "bash" tool (`dsh-tool-bash-persistent`) in this scope. Keeping the
+  # Standard catalog's plain bash row enabled mounts a second "bash" tool,
+  # which the harness rejects at preset mount time on 0.1.0-rc.7:
+  #   tool "bash" is already registered in this scope
+  # The persistent bash is the bootstrap shell on every platform, so the plain
+  # row must stay disabled.
+  disabled: true
 
 - id: tool-pwsh
   name: '@deepseek-ai/dsh-tool-pwsh'
