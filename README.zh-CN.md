@@ -80,6 +80,12 @@ Project2 V4.1b 分数：官方 Minimal 是 99 和 96，Standard 和 PTC 是 91 �
 - 仓库提交 [`47f9438`](https://github.com/deepseek-ai/deepseek-harness/tree/47f943859bef60e4160492346772ded9b24f765a)
 - Windows / Node.js 24
 
+另外在 `0.1.0-rc.7`（macOS / Node.js 24）上验证通过：composition 禁用了
+Standard 目录里的普通 `bash` 行（`tool-bash`），因为持久 `bash`
+（`dsh-tool-bash-persistent`）已经占用 `bash` 这个工具名；rc.7 会在 preset
+挂载时拒绝同名工具的第二次注册，报
+`tool "bash" is already registered in this scope`。
+
 DeepSeek Harness 目前是开发者预览版，官方明确说过会有破坏性变更。升级之前，
 先对照上游组合变化。
 

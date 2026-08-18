@@ -91,6 +91,12 @@ Developed and tested against:
 - repository commit [`47f9438`](https://github.com/deepseek-ai/deepseek-harness/tree/47f943859bef60e4160492346772ded9b24f765a)
 - Node.js 24 on Windows
 
+Also verified on `0.1.0-rc.7` (macOS / Node.js 24): the composition disables the
+Standard catalog's plain `bash` row (`tool-bash`) because the persistent
+`bash` registered by `dsh-tool-bash-persistent` already occupies the `bash`
+tool name; rc.7 rejects a second registration at preset mount time with
+`tool "bash" is already registered in this scope`.
+
 DeepSeek Harness is a developer preview and explicitly permits breaking
 changes. Check the upstream composition before using this preset with a newer
 release.
