@@ -2,6 +2,11 @@
 
 [English](./README.md)
 
+> [!WARNING]
+> **本项目已归档。** 这是 DeepSeek Harness 刚推出时制作的早期插件。
+> 项目已停止维护，当前版本的 DeepSeek Harness 已无法使用此插件。
+> 代码和原始使用说明仅供历史参考。
+
 这是一个实验性的 DeepSeek Harness 预设。第一次请求时，模型只看到官方
 Minimal 同款的两个工具：持久 `bash` 和 `str_replace_editor`。system prompt、
 1024 token 的输出上限也照 Minimal 来，而且不注入工作区和技能提示。等会话

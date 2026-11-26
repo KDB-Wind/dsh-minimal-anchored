@@ -2,6 +2,11 @@
 
 [中文说明](./README.zh-CN.md)
 
+> [!WARNING]
+> **Archived.** This preset was built shortly after DeepSeek Harness launched.
+> It is no longer maintained and does not work with current versions of DeepSeek Harness.
+> The code and original instructions are preserved for historical reference.
+
 An experimental DeepSeek Harness preset. On the first request it shows the model
 the same two tools as DeepSeek's official Minimal preset, persistent `bash` and
 `str_replace_editor`, with the Minimal system prompt, a 1024-token output limit,
